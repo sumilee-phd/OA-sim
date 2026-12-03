@@ -9,7 +9,19 @@
   const root = document.getElementById('root');
   OA.apps = OA.apps || {};
 
-  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY + ':' + k) || 'null'); if (v === null) localStorage.removeItem(KEY + ':' + k); else localStorage.setItem(KEY + ':' + k, JSON.stringify(v)); } catch (e) { return null; } return null; }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY + ':' + k) || 'null'); if (v === null) localStorage.removeItem(KEY + ':' + k); else localStorage.setItem(KEY + ':' + k, JSON.stringify(v)); } catch (e) { if (v !== undefined && v !== null) warnStore(); return null; } return null; }
+  // 2026-12-03: 저장에 실패하면 한 번 알린다(전에는 조용히 넘어가 작업이 이어 하기에 남지 않는 줄 몰랐다)
+  let storeWarned = false;
+  function warnStore() {
+    if (storeWarned || !OA.ui || !OA.ui.msg) return;
+    storeWarned = true;
+    OA.ui.msg({ title: '진행 상태를 저장하지 못함', text: '이 브라우저에 작업 상태를 저장하지 못했습니다. 개인 정보 보호(시크릿) 모드이거나 저장 공간이 가득 찬 경우입니다. 지금 작업은 계속할 수 있지만 창을 닫으면 이어 하기에 남지 않습니다.', buttons: ['확인'] });
+  }
+  // 과제 하나의 저장 기록(작업 상태와 확인란 완료 표시)을 함께 지운다
+  function clearTask(sid) {
+    store('session:' + sid, null);
+    try { Object.keys(localStorage).filter(k => k.startsWith(KEY + ':chk:' + sid + ':')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* 저장소를 못 쓰면 지울 것도 없음 */ }
+  }
 
   // ------------------------------------------------------------------ 시작 상태
   function rawWorkbook(sp) {
@@ -160,7 +172,8 @@
     const tagText = S.ch ? chTag(S.set, S.ch) : isMock ? S.set.title : '10–14장';
     const ttlText = S.ch ? chTitle(S.ch) : isMock ? S.set.sub.split(',')[0] : S.set.title;
     const setName = S.ch ? S.set.title : (isMock ? '2시간 · 출력물 5매' : '출력물 5매');
-    const timer = h('span', { class: 'clock', title: '시험 시간 2시간 기준 경과 시간' }, h('span', {}, '경과'), h('span', { class: 't' }, '0:00:00'), h('span', { class: 'lim' }, '/ 2:00:00'));
+    // 2026-12-03: 탭을 보고 있는 동안만 세는 연습용 시간이다. 시험처럼 연속으로 재는 시간이 아니므로 「연습」으로 표시한다
+    const timer = h('span', { class: 'clock', title: '연습 시간: 이 탭을 보고 있는 동안만 셉니다. 실제 시험은 2시간 연속입니다.' }, h('span', {}, '연습'), h('span', { class: 't' }, '0:00:00'), h('span', { class: 'lim' }, '/ 시험 2:00:00'));
     const tpBtn = h('button', { class: 'sbtn tptoggle on', title: '지시문·작업 순서·따라 하기 창 보이기·숨기기', onclick: () => { panel.hidden = !panel.hidden; tpBtn.classList.toggle('on', !panel.hidden); } }, '지시문');
     const top = h('div', { class: 'topbar' },
       h('button', { class: 'sbtn ghost', onclick: () => { persist(); stopTimer(); home(); } }, '◀ 홈'),
@@ -170,7 +183,7 @@
       h('span', { class: 'sp' }), timer,
       h('button', { class: 'sbtn blue', onclick: () => review() }, S.set.ch15 ? '채점' : '출력물 5매 미리 보기·채점'),
       h('button', { class: 'sbtn', onclick: () => OA.ui.dialog({ title: '단축키(표 9-4)', width: 820, body: shortcutTable(), buttons: [{ label: '닫기', primary: true }] }) }, '단축키'),
-      h('button', { class: 'sbtn burg', onclick: () => OA.ui.msg({ title: '과제 초기화', text: '이 과제의 진행 상태를 지우고 시작 상태로 되돌립니다.', buttons: ['초기화', '취소'] }).then(r => { if (r === '초기화') { store('session:' + S.sid, null); openSession(S.set, S.chIdx, S.mode || 'blank'); } }) }, '초기화'));
+      h('button', { class: 'sbtn burg', onclick: () => OA.ui.msg({ title: '과제 초기화', text: '이 과제의 작업 상태와 확인란 완료 표시를 지우고 시작 상태로 되돌립니다.', buttons: ['초기화', '취소'] }).then(r => { if (r === '초기화') { clearTask(S.sid); openSession(S.set, S.chIdx, S.mode || 'blank'); } }) }, '초기화'));
     const panel = taskPanel();
     const appsHost = h('div', { class: 'apps' });
     const work = h('div', { class: 'workarea' }, panel, appsHost);
@@ -225,7 +238,7 @@
     const t = el.querySelector('.t') || el;
     const upd = () => { t.textContent = fmt(S.elapsed); el.classList.toggle('over', S.elapsed > 7200); };
     upd();
-    tick = setInterval(() => { if (document.hidden) return; S.elapsed++; upd(); if (S.elapsed % 15 === 0) persist(); }, 1000);
+    tick = setInterval(() => { if (document.hidden) return; S.elapsed++; upd(); if (S.elapsed === 7201) OA.ui.toast('연습 시간이 시험 시간 2시간을 넘었습니다.'); if (S.elapsed % 15 === 0) persist(); }, 1000);
   }
   function stopTimer() { clearInterval(tick); }
   function ctxFor(app) {
