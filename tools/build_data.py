@@ -52,7 +52,7 @@ def read_md(name):
 
 
 def strip_md(s):
-    return s.replace("**", "").strip()
+    return s.replace("**", "").replace("`", "").strip()   # 원고의 코드 표시(백틱)는 화면 문구에서 뺀다
 
 
 def parse_row(line):
