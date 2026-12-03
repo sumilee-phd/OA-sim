@@ -66,6 +66,7 @@
       const isSel = d.sel.kind === 'controls' && d.sel.ids.includes(c.id);
       const el = h('div', { class: 'fd-ctl ' + ({ label: 'lb', textbox: 'tb', listbox: 'lst', line: 'line', rect: 'rect' }[c.type]) + (isSel ? ' sel' : '') });
       Object.assign(el.style, ctlCss(c, PX, 1));
+      el.dataset.cid = c.id;
       if (c.type === 'label') el.textContent = c.caption || '';
       if (c.type === 'textbox') { el.textContent = c.controlSource || '언바운드'; if (!c.textAlign || c.textAlign === '일반') el.style.textAlign = 'left'; }
       if (c.type === 'listbox') { el.textContent = c.rowSource ? (c.rowSource.length > 40 ? c.rowSource.slice(0, 40) + '…' : c.rowSource) : '언바운드'; el.style.color = '#555'; }
@@ -88,6 +89,12 @@
       if (e.button !== 0 || d.tool) return;
       e.stopPropagation(); e.preventDefault();
       commitEdit();
+      // 두 번째 누름: 첫 누름에서 화면을 다시 그려 dblclick 이벤트가 오지 않으므로 여기서 처리한다
+      if (e.detail >= 2 && !e.shiftKey && !e.ctrlKey) {
+        d.sel = { kind: 'controls', ids: [c.id] }; api.renderNow();
+        if (c.type === 'label') { const el2 = [...document.querySelectorAll('.fd-ctl')].find(x => x.dataset.cid === String(c.id)); if (el2) editLabel(c, el2); } else api.showProps(true);
+        return;
+      }
       if (e.shiftKey || e.ctrlKey) { if (d.sel.kind !== 'controls') d.sel = { kind: 'controls', ids: [] }; const i = d.sel.ids.indexOf(c.id); if (i >= 0) d.sel.ids.splice(i, 1); else d.sel.ids.push(c.id); api.renderNow(); return; }
       if (!(d.sel.kind === 'controls' && d.sel.ids.includes(c.id))) d.sel = { kind: 'controls', ids: [c.id] };
       const moving = selected();

@@ -489,9 +489,9 @@
       e.preventDefault();
       const id = hit.getAttribute('data-id'), cid = hit.getAttribute('data-child');
       const topS = slide().shapes.find(s => s.id === id);
-      if (e.shiftKey || (e.ctrlKey && !sel.includes(id))) {
-        if (e.shiftKey) { if (sel.includes(id)) sel = sel.filter(x => x !== id); else sel.push(id); child = null; render(); return; }
-      }
+      // Shift만 누르면 선택 더하기·빼기. Ctrl+Shift는 수평·수직으로 끌어 복사(14.2절 6·7단계)이므로 끌기로 넘긴다
+      if (e.shiftKey && !e.ctrlKey) { if (sel.includes(id)) sel = sel.filter(x => x !== id); else sel.push(id); child = null; render(); return; }
+      if (e.shiftKey && e.ctrlKey && !sel.includes(id)) { sel.push(id); child = null; }
       if (topS && topS.kind === 'group' && sel.length === 1 && sel[0] === id && cid && cid !== id) child = cid;
       else if (!sel.includes(id)) { sel = [id]; child = null; }
       render();

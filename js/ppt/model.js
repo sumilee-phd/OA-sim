@@ -433,31 +433,22 @@
       moveShapes(p, p.slides[si], [s], dx, dy);
     });
   }
-  /* 가로(세로) 간격을 동일하게: 같은 열(가로 범위가 겹치는 도형)은 한 묶음으로 */
+  /* 가로(세로) 간격을 동일하게: PowerPoint 실측(그림/ch14/verify_ch14_distribute.json)과 같이
+     선택한 도형을 왼쪽(위쪽) 순으로 하나씩 벌린다. 양 끝 도형은 제자리. 두 줄을 한꺼번에 고르면 열이 어긋난다 */
   function distribute(p, si, list, dir) {
-    if (list.length < 3 && !(list.length === 2)) return;
+    if (list.length < 3) return;
     const H = dir === 'h';
     const items = list.map(s => ({ s, b: bbox(s) }));
     const lo = it => H ? it.b.x : it.b.y, size = it => H ? it.b.w : it.b.h;
     items.sort((a, b) => lo(a) - lo(b));
-    const clusters = [];
+    const first = items[0], last = items[items.length - 1];
+    const total = lo(last) + size(last) - lo(first);
+    const gap = (total - items.reduce((s, it) => s + size(it), 0)) / (items.length - 1);
+    let pos = lo(first);
     for (const it of items) {
-      const c = clusters.find(cl => Math.abs(lo(cl[0]) - lo(it)) < 0.05 || (lo(it) < lo(cl[0]) + size(cl[0]) * 0.5 && lo(it) + size(it) * 0.5 > lo(cl[0])));
-      if (c) c.push(it); else clusters.push([it]);
-    }
-    if (clusters.length < 3) {
-      if (clusters.length === 2 && list.length === 2 && false) return;
-      if (clusters.length < 3) return;
-    }
-    const cl = clusters.map(c => ({ items: c, lo: Math.min(...c.map(lo)), size: Math.max(...c.map(it => lo(it) + size(it))) - Math.min(...c.map(lo)) }));
-    const first = cl[0], last = cl[cl.length - 1];
-    const total = last.lo + last.size - first.lo;
-    const gap = (total - cl.reduce((s, c) => s + c.size, 0)) / (cl.length - 1);
-    let pos = first.lo;
-    for (const c of cl) {
-      const d = pos - c.lo;
-      for (const it of c.items) moveShapes(p, p.slides[si], [it.s], H ? d : 0, H ? 0 : d);
-      pos += c.size + gap;
+      const d = pos - lo(it);
+      moveShapes(p, p.slides[si], [it.s], H ? d : 0, H ? 0 : d);
+      pos += size(it) + gap;
     }
   }
   function styleOf(s) { return U.clone({ fill: s.fill, line: s.line, shadow: s.shadow, text: s.text ? Object.assign({}, s.text, { value: undefined }) : undefined }); }

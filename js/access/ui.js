@@ -244,6 +244,8 @@
     function newReport() { const r = A.newReport(db, ''); r.sections.pageHeader.height = 0.8; return openDoc({ kind: 'report', name: null, obj: r, type: 'reportDesign', isNew: true, dirty: false }); }
     function openObject(kind, name, view) {
       const i = findDoc(kind, name);
+      // 이미 열린 보고서의 인쇄 미리 보기는 미리 보기 문서를 따로 연다(보기 전환으로 처리하면 원본 연결이 없어 오류)
+      if (i >= 0 && view === 'preview') { active = i; openPreview(docs[i]); return; }
       if (i >= 0) { active = i; if (view && docs[i].type !== view) switchView(docs[i], view); else render(); return; }
       if (kind === 'table') openDoc({ kind, name, obj: U.clone(db.tables[name]), type: view || 'datasheet' });
       if (kind === 'query') { const d = openDoc({ kind, name, obj: U.clone(db.queries[name]), type: view || 'queryResult' }); if (!view || view === 'queryResult') runQuery(d); }
