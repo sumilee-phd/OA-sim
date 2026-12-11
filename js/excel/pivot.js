@@ -507,8 +507,7 @@
     pv.id = 'pv' + (wb.seq.pivot++);
     pv.name = '피벗 테이블' + n;
     pv.r = r0 + info.dr; pv.c = c0 + info.dc;
-    // 그룹 필드의 항목 이름·필드 머리글은 피벗마다 따로 적용되므로 붙여 넣은 피벗은 초기 이름으로 시작한다(11.2 주의)
-    for (const gd of c.groups) { delete pv.itemNames[gd.field]; delete pv.captions[gd.field]; }
+    // 붙여 넣은 피벗은 그룹 항목 이름·필드 머리글·축소 상태를 원본 그대로 가진다(Excel 실측, 12/11 MSI 재현 검수 #9)
     sh.pivots.push(pv);
     XL().touch(wb);
     return pv;

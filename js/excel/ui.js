@@ -203,7 +203,7 @@
           { label: '활성 필드', items: [{ type: 'stack', items: [h2('활성 필드:'), { type: 'html', render: () => h('input', { value: activeFieldCaption(), readOnly: true, style: { width: '110px', height: '20px' } }) },
             { type: 'small', label: '필드 설정', icon: 'options', onClick: () => fieldSettings() }] },
             { type: 'big', label: '필드 확장', icon: 'expand', onClick: () => fieldCollapse(false) }, { type: 'big', label: '필드 축소', icon: 'collapse', onClick: () => fieldCollapse(true) }] },
-          { label: '그룹', items: [{ type: 'stack', items: [{ type: 'small', label: '그룹 선택', icon: 'group', onClick: () => groupSel() }, { type: 'small', label: '그룹 해제', icon: 'ungroup', onClick: () => ungroupSel() }, out('그룹 필드', 'group')] }] },
+          { label: '그룹', items: [{ type: 'stack', items: [{ type: 'small', label: '선택 항목 그룹화', icon: 'group', onClick: () => groupSel() }, { type: 'small', label: '그룹 해제', icon: 'ungroup', onClick: () => ungroupSel() }, out('그룹 필드', 'group')] }] },
           { label: '필터', items: [out('슬라이서 삽입', 'filter'), out('시간 표시 막대 삽입', 'dateTime')] },
           { label: '데이터', items: [{ type: 'big', label: '새로 고침', icon: 'refresh', onClick: () => { const p = curPivot(); if (p) exec(() => PV.refresh(wb, p)); } }, out('데이터 원본 변경', 'selectdata', 'big')] },
           { label: '동작', items: [out('지우기', 'clearLayout'), out('선택', 'selectArrow'), out('피벗 테이블 이동', 'movechart')] },

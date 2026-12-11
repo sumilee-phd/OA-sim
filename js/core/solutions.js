@@ -225,13 +225,13 @@
     A.saveQuery(d, db.qname, q);
     // 조회 폼
     const f = A.newForm(d);
-    Object.assign(f.props, { width: 16.5, recordSelectors: false, navButtons: false, dividingLines: false, scrollBars: '없음' });
+    Object.assign(f.props, { width: 16.5, recordSelectors: false, navButtons: false, dividingLines: false, scrollBars: '표시 안 함' });
     const lbl = A.addControl(f, 'label', { left: 0.8, top: 0.6, width: 14.9, height: 1.9, caption: db.form_title, fontSize: 16, fontWeight: '굵게', name: '제목' });
     const lst = A.addControl(f, 'listbox', { left: 0.8, top: 2.8, width: 14.9, height: 4.6, fontSize: 10, name: '목록', withLabel: false });
     Object.assign(lst, { rowSourceType: '테이블/쿼리', rowSource: db.qname, columnCount: 5, columnHeads: true, columnWidths: '2.2cm;3.6cm;2.2cm;3.2cm;2.6cm' });
     A.addControl(f, 'label', { left: 0.8, top: 7.8, width: 14.9, height: 0.8, caption: '리스트박스 조회 시 작성된 SQL문', fontSize: 12, name: 'SQL제목' });
     const sql = A.querySQL(d, db.qname);
-    A.addControl(f, 'label', { left: 0.8, top: 8.7, width: 14.9, height: 4.2, caption: sql, fontSize: 10, borderStyle: '점선', borderColor: '#000000', name: 'SQL문' });
+    A.addControl(f, 'label', { left: 0.8, top: 8.7, width: 14.9, height: 4.2, caption: sql, fontSize: 10, borderStyle: '파선', borderColor: '#000000', name: 'SQL문' });
     Object.assign(f.page, { top: 60, bottom: 20, left: 20, right: 20, orient: 'portrait', paper: 'A4' });
     A.saveForm(d, '조회화면', f);
     if (upTo === 12) return d;

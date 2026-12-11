@@ -485,13 +485,14 @@
     if (o.sums && o.sums.length) {
       o.groups.forEach((g, k) => {
         const sec = 'groupFooter' + k;
-        r.sections[sec].height = 1.4;
+        r.sections[sec].height = 1.32;
         addControl(r, 'textbox', { section: sec, left: 0, top: 0.1, width: W * 0.6, height: 0.6, borderStyle: '투명', withLabel: false, name: 'AccessTotals' + g,
-          controlSource: `="요약 '${g}' = " & " " & [${g}] & " (" & Count(*) & " " & IIf(Count(*)=1,"세부 레코드","세부 레코드") & ")"` });
+          controlSource: `="에 대한 요약 " & "'${g}' = " & " " & [${g}] & " (" & Count(*) & " " & IIf(Count(*)=1,"세부 레코드","세부 레코드") & ")"` });
         addControl(r, 'label', { section: sec, left: 0, top: 0.75, width: 2.5, height: 0.6, caption: '합계', withLabel: false });
         o.sums.forEach(f => { const i = cols.indexOf(f); addControl(r, 'textbox', { section: sec, left: i * step, top: 0.75, width: step - 0.1, height: 0.6, controlSource: `=Sum([${f}])`, borderStyle: '투명', withLabel: false }); });
       });
-      addControl(r, 'label', { section: 'reportFooter', left: 0, top: 0.1, width: 2.5, height: 0.6, caption: '총합계', withLabel: false });
+      // 마법사는 총 합계 레이블 3개를 같은 자리에 겹쳐 만든다(12/11 MSI 재현 검수 #2)
+      for (let k = 0; k < 3; k++) addControl(r, 'label', { section: 'reportFooter', left: 0, top: 0.1, width: 2.5, height: 0.6, caption: '총 합계', withLabel: false });
       o.sums.forEach(f => { const i = cols.indexOf(f); addControl(r, 'textbox', { section: 'reportFooter', left: i * step, top: 0.1, width: step - 0.1, height: 0.6, controlSource: `=Sum([${f}])`, borderStyle: '투명', withLabel: false }); });
     }
     addControl(r, 'textbox', { section: 'pageFooter', left: 0, top: 0.1, width: 6, height: 0.6, controlSource: '=Now()', borderStyle: '투명', withLabel: false });

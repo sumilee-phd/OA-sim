@@ -354,8 +354,8 @@
       if (!isReport) {
         enumProp('형식', '레코드 선택기', 'recordSelectors', p, ['예', '아니요'], ynMap());
         enumProp('형식', '탐색 단추', 'navButtons', p, ['예', '아니요'], ynMap());
-        enumProp('형식', '구분선', 'dividingLines', p, ['예', '아니요'], ynMap());
-        enumProp('형식', '스크롤 막대', 'scrollBars', p, ['모두', '가로만', '세로만', '없음']);
+        enumProp('형식', '구분 선', 'dividingLines', p, ['예', '아니요'], ynMap());
+        enumProp('형식', '스크롤 막대', 'scrollBars', p, ['표시 안 함', '가로만', '세로만', '모두']);
       } else {
         enumProp('형식', '페이지 머리글', 'pageHeaderWhere', p, ['모든 페이지', '보고서 머리글 제외', '보고서 바닥글 제외', '보고서 머리글/바닥글 제외']);
       }
@@ -598,7 +598,7 @@
     const db = api.db();
     const sources = Object.keys(db.tables).map(n => ['테이블: ' + n, n]).concat(Object.keys(db.queries).map(n => ['쿼리: ' + n, n]));
     let step = 1, source = sources.length ? sources[sources.length - 1][1] : null;
-    let avail = source ? A.objFields(db, source) : [], chosen = [], groups = [], sorts = [['', 'asc'], ['', 'asc'], ['', 'asc'], ['', 'asc']], sums = {}, showMode = '자세히 및 요약', layout = '단계', orient = '세로', title = '', after = 'preview';   // Access 기본값: 보고서 미리 보기(13.2-4에서 디자인 수정을 고른다)
+    let avail = source ? A.objFields(db, source) : [], chosen = [], groups = [], sorts = [['', 'asc'], ['', 'asc'], ['', 'asc'], ['', 'asc']], sums = {}, showMode = '상세 내용과 요약', layout = '단계', orient = '세로', title = '', after = 'preview';   // Access 기본값: 보고서 미리 보기(13.2-4에서 디자인 수정을 고른다)
     let pick = null, pickC = null, pickG = null;
     const body = h('div', { class: 'wiz' });
     const numeric = f => { try { const r = A.runSaved(db, source); const k = r.columns.indexOf(f); return k >= 0 && r.rows.some(x => typeof x[k] === 'number') && r.rows.every(x => x[k] === null || typeof x[k] === 'number'); } catch (e) { return false; } };
@@ -648,9 +648,9 @@
         sums[f] = sums[f] || {};
         grid.append(h('span', {}, f), ...['sum', 'avg', 'min', 'max'].map(k => { const cb = h('input', { type: 'checkbox', checked: !!sums[f][k] }); cb.onchange = () => { sums[f][k] = cb.checked; }; return h('span', { style: { textAlign: 'center' } }, cb); }));
       }
-      const r1 = h('input', { type: 'radio', name: 'sm', checked: showMode === '자세히 및 요약' }), r2 = h('input', { type: 'radio', name: 'sm', checked: showMode === '요약만' });
+      const r1 = h('input', { type: 'radio', name: 'sm', checked: showMode === '상세 내용과 요약' }), r2 = h('input', { type: 'radio', name: 'sm', checked: showMode === '요약만' });
       dialog({ title: '요약 옵션', width: 520, body: h('div', { style: { display: 'flex', gap: '20px' } }, h('div', {}, h('p', {}, '어떤 요약 값을 계산하시겠습니까?'), grid), h('fieldset', {}, h('legend', {}, '표시'), h('label', { class: 'row' }, r1, '자세히 및 요약(D)'), h('label', { class: 'row' }, r2, '요약만(S)'), h('label', { class: 'row' }, h('input', { type: 'checkbox', disabled: true }), '합계에 대한 백분율 계산(P)'))),
-        buttons: [{ label: '확인', primary: true, onClick: () => { showMode = r2.checked ? '요약만' : '자세히 및 요약'; } }, { label: '취소', cancel: true }] });
+        buttons: [{ label: '확인', primary: true, onClick: () => { showMode = r2.checked ? '요약만' : '상세 내용과 요약'; } }, { label: '취소', cancel: true }] });
     }
     let dlgApi = null;
     dlgApi = dialog({ title: '보고서 마법사', width: 680, body, buttons: [

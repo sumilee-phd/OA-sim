@@ -579,6 +579,8 @@
         if (d.blankTable) { pending.row = null; return true; }
         const isNew = pending.row === t.rows.length;
         const rec = Object.assign({}, isNew ? {} : t.rows[pending.row], pending.vals);
+        // 새 레코드는 손대지 않은 필드에 기본값이 들어간다(통화·숫자의 기본값 0, 12.1 따라 하기 4 · 12/11 MSI 재현 검수 #1)
+        if (isNew) for (const f of fields) if (!(f.name in pending.vals) && f.defaultValue !== undefined && f.defaultValue !== '') rec[f.name] = String(f.defaultValue).replace(/^"(.*)"$/, '$1');
         if (isNew && Object.keys(pending.vals).every(k => pending.vals[k] === '' || pending.vals[k] === null)) { pending.row = null; pending.vals = {}; return true; }
         const r = isNew ? A.insertRow(db, d.name, rec) : A.updateRow(db, d.name, pending.row, rec);
         if (r.error) { msg({ title: 'Microsoft Access', text: r.error, icon: 'warn' }); return false; }

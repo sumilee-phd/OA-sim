@@ -353,7 +353,7 @@
         const title = form.controls.filter(c => c.type === 'label' && c !== sqlLbl).sort((a, b) => a.top - b.top)[0];
         if (!title || title.caption !== db.form_title) n.push('제목 레이블의 문장이 지시와 다릅니다.');
         if (title && (title.fontSize !== 16 || title.fontWeight !== '굵게')) n.push('제목이 16pt 굵게가 아닙니다.');
-        if (sqlLbl && !['점선', '드문 점선', '짧은 파선', '파선'].includes(sqlLbl.borderStyle)) n.push(`SQL 문 상자 테두리가 ${sqlLbl.borderStyle} 입니다(점선).`);
+        if (sqlLbl && !['점선', '드문 점선', '짧은 파선', '파선'].includes(sqlLbl.borderStyle)) n.push(`SQL 문 상자 테두리가 ${sqlLbl.borderStyle} 입니다(파선).`);
         if (data && !data.error && data.info && data.info[3] && !/통화/.test(data.info[3].format || '') && data.info[3].type !== '통화') n.push('목록 상자의 금액이 원화 형식이 아닙니다(필드 형식 통화).');
         if (Math.abs(form.page.top - 60) > 0.5) n.push(`위쪽 여백이 ${form.page.top}mm 입니다(60mm).`);
         if (form.page.orient !== 'portrait' || form.page.paper !== 'A4') n.push('A4 세로가 아닙니다.');
