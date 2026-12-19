@@ -87,7 +87,7 @@
     const sheet = k => h('span', { class: 'sheet' }, k);
     const row = (badge, title, subs, set, chIdx, firstLabel) => {
       const sid = set.id + (chIdx !== null ? ':' + chIdx : '');
-      return h('div', { class: 'prow' }, h('div', { class: 'bd' }, badge),
+      return h('div', { class: 'prow', 'data-task': sid }, h('div', { class: 'bd' }, badge),
         h('div', {}, h('div', { class: 'tt' }, title), h('div', { class: 'ss' }, subs, saved(sid) ? h('span', { class: 'saved' }, '진행 중') : null)),
         acts(set, chIdx, firstLabel));
     };
@@ -112,7 +112,8 @@
           h('div', { class: 'hb-kicker' }, 'Industrial Engineer Office Automation · 2027'),
           h('h1', { class: 'hb-title' }, h('span', { class: 't1' }, '사무자동화산업기사'), h('span', { class: 't2' }, '2권 실기')),
           h('div', { class: 'hb-ribbon' }, h('span', {}, '실기 시뮬레이터 · 원자료 입력부터 5매 출력까지')),
-          h('p', { class: 'hb-lead' }, '『2027 사무자동화산업기사 2권 실기』 10~16장 과제를 Excel·Access·PowerPoint 화면에서 처음부터 출력물 5매 미리 보기까지 연습합니다. 결과는 책의 실측 검산값으로 채점합니다.')),
+          h('p', { class: 'hb-lead' }, '『2027 사무자동화산업기사 2권 실기』 10~16장 과제를 Excel·Access·PowerPoint 화면에서 처음부터 출력물 5매 미리 보기까지 연습합니다. 결과는 책의 실측 검산값으로 채점합니다.'),
+          h('a', { class: 'sbtn hb-study', href: 'https://sumilee-phd.github.io/OA/study/' }, '일정별 공부 방법')),
         h('div', { class: 'hb-badges' },
           h('div', { class: 'burst' }, h('div', {}, h('span', {}, '출제기준', h('b', {}, '2026–2028'), '반영'))),
           h('div', { class: 'disc' }, h('span', {}, 'Office 없이', h('b', {}, '5매 출력'), '까지 연습'))))),
@@ -127,7 +128,7 @@
             h('li', {}, '작업을 마치면 위 막대의 ', h('b', {}, '출력물 5매 미리 보기·채점'), '으로 점검 항목별 결과를 확인합니다.'))),
           h('div', {},
             h('div', { class: 'tagbox blue' }, h('span', { class: 'tg' }, '채점 기준'), h('p', {}, '부록 표 A-1 출력물 5매 점검표 30항목과 15장 과제 A~F. 값은 책의 실측 검산값과 대조합니다.')),
-            h('div', { class: 'tagbox burg' }, h('span', { class: 'tg' }, '주의'), h('p', {}, '탭·그룹·단추 이름과 배치는 Office 2021 한국어판 기준이고, 아이콘은 단순 도형으로 대신했습니다. 시험장 Office의 세부 모양은 다를 수 있으므로 메뉴 위치를 익히는 연습용으로 씁니다.')))),
+            h('div', { class: 'tagbox burg' }, h('span', { class: 'tg' }, '주의'), h('p', {}, '탭·그룹·버튼 이름과 배치는 Office 2021 한국어판 기준이고, 아이콘은 단순 도형으로 대신했습니다. 시험장 Office의 세부 모양은 다를 수 있으므로 메뉴 위치를 익히는 연습용으로 씁니다.')))),
         h('div', { class: 'sechead' }, h('span', { class: 'no' }, '03'), h('h2', {}, '단축키'), h('span', { class: 'tchip' }, '표 9-4'), h('span', { class: 'aside' }, '이 표의 키만 받습니다')),
         shortcutTable(),
         h('footer', { class: 'home-foot' },
@@ -145,7 +146,7 @@
     return h('div', {},
       h('table', { class: 'stable' }, h('tr', {}, h('th', { style: { width: '120px' } }, '프로그램'), h('th', {}, '동작'), h('th', {}, '키'), h('th', {}, '비고')),
         SHORTCUTS.map(([p, a, k, note]) => h('tr', {}, h('td', {}, p), h('td', {}, a), h('td', {}, keys(k)),
-          h('td', {}, note === 'b' ? '웹 브라우저가 탭 전환 키로 먼저 처리할 수 있음. 오른쪽 단추 메뉴(셀 서식)·시트 탭 누르기로 같은 동작' : note === 'f' ? '웹 브라우저 전체 화면 키와 겹칠 수 있음. 탐색 창의 « 단추로 같은 동작' : '')))));
+          h('td', {}, note === 'b' ? '웹 브라우저가 탭 전환 키로 먼저 처리할 수 있음. 오른쪽 버튼 메뉴(셀 서식)·시트 탭 누르기로 같은 동작' : note === 'f' ? '웹 브라우저 전체 화면 키와 겹칠 수 있음. 탐색 창의 « 단추로 같은 동작' : '')))));
   }
 
   // ------------------------------------------------------------------ 세션
@@ -399,7 +400,17 @@
 
   OA.shell = { home, openSession, review, store, SHEETS, blocksView };
   addEventListener('DOMContentLoaded', () => {
-    const boot = () => home();
+    // 공부 방법 쪽에서 들어오는 주소 ?task=equip:0 : 저장된 작업을 지우지 않도록 바로 열지 않고 해당 줄로 옮겨 표시한다(2026-12-19)
+    const boot = () => {
+      home();
+      const id = new URLSearchParams(location.search).get('task');
+      const el = id && [...document.querySelectorAll('.prow')].find(x => x.dataset.task === id);
+      if (!el) return;
+      history.replaceState(null, '', location.pathname);
+      el.classList.add('picked');
+      el.scrollIntoView({ block: 'center' });
+      const b = el.querySelector('button'); if (b) b.focus({ preventScroll: true });
+    };
     if (G.initSqlJs && G.SQL_WASM_B64 && OA.sqlx) {
       const bin = Uint8Array.from(atob(G.SQL_WASM_B64), c => c.charCodeAt(0));
       G.initSqlJs({ wasmBinary: bin }).then(SQL => OA.sqlx.setEngine(SQL)).catch(err => console.error('sql.js', err));
